@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$DUCK — The Rubber Duck</title>
+<meta name="description" content="DUCK — The Rubber Duck ($DUCK). A Solana meme coin. Not financial advice. DYOR.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --bg-deep:#050506;
+    --chrome-hi:#e7e9ec;
+    --chrome-lo:#3d4048;
+    --ink:#f2f2f0;
+    --ink-dim:#9a9ba0;
+    --red:#ff2b3d;
+    --red-glow: rgba(255,43,61,0.5);
+    --line: rgba(242,242,240,0.12);
+    --panel: rgba(255,255,255,0.045);
+    --radius:16px;
+    --display:'Unbounded', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{margin:0; padding:0; box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--bg); color:var(--ink); font-family:var(--body); overflow-x:hidden; }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+  ::selection{ background:var(--red); color:#0a0a0c; }
+
+  /* ---------- ambient chrome glow layer ---------- */
+  #glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(600px circle at var(--gx,50%) var(--gy,20%), rgba(255,43,61,0.10), transparent 60%);
+    transition: background .25s ease;
+  }
+
+  /* ---------- nav ---------- */
+  header.site-nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+    background:linear-gradient(to bottom, rgba(5,5,6,0.92), rgba(5,5,6,0));
+    backdrop-filter:blur(6px);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:700; font-size:16px; text-transform:uppercase; letter-spacing:0.3px; }
+  .brand img{ width:32px; height:32px; border-radius:9px; object-fit:cover; border:1.5px solid var(--red); box-shadow:0 0 16px var(--red-glow); }
+  .brand .tick{ font-family:var(--mono); color:var(--red); font-size:11.5px; text-transform:none; letter-spacing:0; margin-left:2px; font-weight:500; }
+  nav.links{ display:flex; gap:24px; font-size:13px; font-weight:500; }
+  nav.links a{ text-decoration:none; opacity:0.8; transition:opacity .2s, color .2s; }
+  nav.links a:hover{ opacity:1; color:var(--red); }
+  .nav-cta{
+    font-family:var(--mono); font-size:11.5px; font-weight:600;
+    background:var(--red); color:#fff; padding:10px 18px; border-radius:999px; text-decoration:none;
+    box-shadow:0 0 20px var(--red-glow); transition:transform .15s ease;
+  }
+  .nav-cta:hover{ transform:translateY(-2px); }
+  @media (max-width:840px){ nav.links{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; min-height:100svh; display:flex; align-items:center; overflow:hidden; z-index:1; padding-top:90px; }
+  .hero::before{
+    content:''; position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 50% 0%, rgba(255,43,61,0.14), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 60px);
+  }
+  .hero-inner{
+    position:relative; z-index:2; max-width:1180px; margin:0 auto; width:100%; padding:0 24px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:center;
+  }
+  @media (max-width:900px){ .hero-inner{ grid-template-columns:1fr; } }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px;
+    color:var(--red); background:rgba(255,43,61,0.08); border:1px solid rgba(255,43,61,0.3);
+    padding:6px 12px; border-radius:999px; margin-bottom:22px; letter-spacing:0.4px; text-transform:uppercase;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 8px var(--red); animation:pulse 1.3s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  h1.hero-title{
+    font-family:var(--display); font-weight:900; text-transform:uppercase;
+    font-size:clamp(2.4rem,6.6vw,4.6rem); line-height:0.98; letter-spacing:-1px;
+  }
+  h1.hero-title .hi{
+    background:linear-gradient(120deg, var(--red), #ff8a94 45%, var(--red));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-sub{ max-width:520px; margin-top:18px; font-size:1.02rem; color:var(--ink-dim); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top:30px; }
+  .btn-primary, .btn-ghost{
+    font-family:var(--mono); font-weight:600; font-size:13.5px; padding:15px 24px; border-radius:10px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn-primary{ background:var(--red); color:#fff; box-shadow:0 10px 30px -8px var(--red-glow); }
+  .btn-primary:hover{ transform:translateY(-3px); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--ink); background:rgba(255,255,255,0.03); }
+  .btn-ghost:hover{ border-color:var(--red); color:var(--red); transform:translateY(-3px); }
+  .ca-row{
+    margin-top:26px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:11.5px; color:var(--ink-dim);
+    background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:10px; padding:10px 14px;
+  }
+  .ca-row .ca-val{ color:var(--red); overflow-wrap:anywhere; }
+  .copy-btn{
+    font-family:var(--mono); font-size:11px; font-weight:600; cursor:pointer;
+    background:transparent; border:1px solid var(--red); color:var(--red);
+    padding:6px 10px; border-radius:7px; white-space:nowrap; transition:background .15s, color .15s;
+  }
+  .copy-btn:hover{ background:var(--red); color:#fff; }
+
+  /* ---------- hero duck showcase ---------- */
+  .duck-stage{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    perspective:900px;
+  }
+  .duck-plinth{
+    position:relative; width:min(100%,380px);
+    border-radius:20px; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.06), transparent 60%), rgba(255,255,255,0.02);
+    border:1px solid var(--line);
+    box-shadow:0 40px 90px -30px rgba(0,0,0,0.8);
+  }
+  .duck-plinth img{ width:100%; transform:translateZ(0); animation: duck-float 4.5s ease-in-out infinite; }
+  @keyframes duck-float{ 0%,100%{ transform:translateY(0) rotate(0deg);} 50%{ transform:translateY(-14px) rotate(-1.2deg);} }
+  .duck-shine{
+    position:absolute; top:0; left:-60%; width:40%; height:100%;
+    background:linear-gradient(115deg, transparent, rgba(255,255,255,0.28), transparent);
+    animation: shine-sweep 4.5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes shine-sweep{ 0%{ left:-60%; } 45%{ left:120%; } 100%{ left:120%; } }
+  .duck-caption{
+    position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+    font-family:var(--mono); font-size:10.5px; color:var(--red); letter-spacing:0.5px;
+    background:rgba(5,5,6,0.7); border:1px solid var(--line); padding:5px 12px; border-radius:999px;
+  }
+
+  /* ---------- marquee ---------- */
+  .marquee{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg-deep); overflow:hidden; white-space:nowrap; position:relative; z-index:2; }
+  .marquee-track{ display:inline-flex; gap:60px; padding:14px 0; animation:scroll-left 24s linear infinite; }
+  .marquee-track span{ font-family:var(--mono); font-size:12px; color:var(--red); letter-spacing:0.4px; }
+  .marquee-track span em{ color:var(--ink-dim); font-style:normal; margin-left:12px; }
+  @keyframes scroll-left{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- sections general ---------- */
+  section{ position:relative; z-index:2; padding:110px 24px; max-width:1180px; margin:0 auto; }
+  .section-tag{ font-family:var(--mono); font-size:11.5px; color:var(--red); display:flex; align-items:center; gap:10px; margin-bottom:16px; text-transform:uppercase; letter-spacing:0.4px; }
+  .section-tag::before{ content:''; width:26px; height:1px; background:var(--red); }
+  h2.section-title{ font-family:var(--display); font-weight:800; text-transform:uppercase; font-size:clamp(1.7rem,4vw,2.7rem); max-width:760px; letter-spacing:-0.5px; }
+  .section-desc{ max-width:620px; margin-top:16px; color:var(--ink-dim); }
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- about ---------- */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:52px; align-items:center; }
+  @media (max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-media{ position:relative; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:rgba(255,255,255,0.02); padding:30px; display:flex; align-items:center; justify-content:center; }
+  .about-copy p + p{ margin-top:16px; color:var(--ink-dim); }
+  .about-copy strong{ color:var(--ink); }
+  .stat-row{ display:flex; gap:28px; margin-top:30px; flex-wrap:wrap; }
+  .stat .num{ font-family:var(--mono); font-size:1.7rem; color:var(--red); font-weight:700; }
+  .stat .lab{ font-family:var(--mono); font-size:10.5px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* ---------- confess to the duck (interactive) ---------- */
+  .confess-card{
+    margin-top:52px; border-radius:var(--radius); border:1px solid var(--line); background:var(--panel);
+    padding:32px; display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:start;
+  }
+  @media (max-width:700px){ .confess-card{ grid-template-columns:1fr; } }
+  .confess-duck{ width:84px; height:84px; border-radius:14px; overflow:hidden; border:1px solid var(--line); flex:none; }
+  .confess-duck img{ width:100%; height:100%; object-fit:cover; }
+  .confess-input-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .confess-input{
+    flex:1; min-width:220px; background:rgba(255,255,255,0.05); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; color:var(--ink); font-family:var(--body); font-size:14px;
+  }
+  .confess-input:focus{ outline:none; border-color:var(--red); }
+  .confess-btn{
+    font-family:var(--mono); font-weight:600; font-size:13px; background:var(--red); color:#fff;
+    border:none; border-radius:10px; padding:14px 22px; cursor:pointer; transition:transform .15s ease;
+  }
+  .confess-btn:hover{ transform:translateY(-2px); }
+  .confess-reply{
+    margin-top:16px; font-family:var(--mono); font-size:13.5px; color:var(--ink-dim);
+    min-height:1.4em; border-left:2px solid var(--red); padding-left:14px;
+  }
+  .confess-reply .r-tag{ color:var(--red); margin-right:8px; }
+
+  /* ---------- tokenomics ---------- */
+  .tok-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:52px; }
+  @media (max-width:900px){ .tok-grid{ grid-template-columns:repeat(2,1fr); } }
+  .tok-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px 20px; transition:transform .2s ease, border-color .2s ease; }
+  .tok-card:hover{ transform:translateY(-6px); border-color:var(--red); }
+  .tok-card .tok-val{ font-family:var(--mono); font-size:1.5rem; color:var(--red); font-weight:700; }
+  .tok-card .tok-lab{ margin-top:8px; font-size:12.5px; color:var(--ink-dim); }
+
+  /* ---------- how to buy ---------- */
+  .steps{ counter-reset:step; margin-top:52px; display:grid; gap:18px; }
+  .step{ display:grid; grid-template-columns:50px 1fr; gap:20px; align-items:start; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; }
+  .step .step-num{ font-family:var(--mono); font-weight:700; font-size:1.1rem; color:#fff; background:var(--red); width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .step h3{ font-family:var(--display); font-size:1rem; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.2px; }
+  .step p{ color:var(--ink-dim); font-size:0.94rem; }
+
+  /* ---------- roadmap ---------- */
+  .road-line{ position:relative; margin-top:60px; padding-left:26px; border-left:1px dashed var(--line); }
+  .road-item{ position:relative; padding-bottom:46px; }
+  .road-item:last-child{ padding-bottom:0; }
+  .road-item::before{ content:''; position:absolute; left:-32px; top:2px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--red); }
+  .road-phase{ font-family:var(--mono); font-size:11px; color:var(--red); letter-spacing:1px; text-transform:uppercase; }
+  .road-item h3{ font-family:var(--display); font-size:1.15rem; margin:6px 0 8px; text-transform:uppercase; }
+  .road-item p{ color:var(--ink-dim); max-width:560px; }
+
+  /* ---------- gallery ---------- */
+  .gallery{ margin-top:52px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  @media (max-width:860px){ .gallery{ grid-template-columns:repeat(2,1fr); } }
+  .gallery-tile{ position:relative; aspect-ratio:1/1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:rgba(255,255,255,0.02); display:flex; align-items:center; justify-content:center; padding:14px; }
+  .gallery-tile img{ width:100%; height:100%; object-fit:contain; transition:transform .4s ease, filter .4s ease; }
+  .gallery-tile:hover img{ transform:scale(1.08) rotate(-2deg); filter:drop-shadow(0 0 18px var(--red-glow)); }
+  .gallery-tile .tile-tag{ position:absolute; bottom:8px; left:8px; font-family:var(--mono); font-size:10px; background:rgba(5,5,6,0.7); border:1px solid var(--line); color:var(--red); padding:4px 8px; border-radius:999px; }
+  .gallery-tile.tall{ grid-row:span 2; }
+
+  /* ---------- faq ---------- */
+  .faq-item{ border-bottom:1px solid var(--line); }
+  .faq-q{ width:100%; text-align:left; background:none; border:none; color:var(--ink); font-family:var(--display); font-size:0.95rem; padding:22px 0; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px; text-transform:uppercase; letter-spacing:0.2px; }
+  .faq-q .plus{ font-family:var(--mono); color:var(--red); font-size:1.3rem; transition:transform .25s ease; flex:none; }
+  .faq-item.open .faq-q .plus{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .35s ease; color:var(--ink-dim); font-size:0.94rem; }
+  .faq-a p{ padding-bottom:20px; max-width:640px; }
+
+  .disclaimer{ margin-top:52px; font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); background:rgba(255,43,61,0.05); border:1px solid rgba(255,43,61,0.22); border-radius:12px; padding:16px 18px; }
+  .disclaimer strong{ color:var(--red); }
+
+  footer{ position:relative; z-index:2; border-top:1px solid var(--line); padding:50px 24px 30px; background:var(--bg-deep); }
+  .footer-inner{ max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; }
+  .footer-brand{ font-family:var(--display); font-weight:800; font-size:1.05rem; text-transform:uppercase; }
+  .footer-brand span{ color:var(--red); }
+  .footer-links{ display:flex; gap:22px; font-family:var(--mono); font-size:11.5px; }
+  .footer-links a{ text-decoration:none; color:var(--ink-dim); transition:color .2s; }
+  .footer-links a:hover{ color:var(--red); }
+  .footer-bottom{ max-width:1180px; margin:30px auto 0; font-size:10.5px; color:var(--ink-dim); font-family:var(--mono); }
+
+  .toast{ position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--red); color:#fff; font-family:var(--mono); font-size:13px; font-weight:600; padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; z-index:100; transition:opacity .25s ease, transform .25s ease; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="glow"></div>
+
+<header class="site-nav">
+  <div class="brand">
+    <img src="logo.png" alt="DUCK logo">
+    DUCK <span class="tick">$DUCK · The Rubber Duck</span>
+  </div>
+  <nav class="links">
+    <a href="#about">About</a>
+    <a href="#confess">Confess</a>
+    <a href="#tokenomics">Tokenomics</a>
+    <a href="#buy">How to Buy</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="nav-cta" href="#buy">Buy $DUCK</a>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> LIVE ON SOLANA · PUMP.FUN · $DUCK</div>
+      <h1 class="hero-title">Talk to the<br><span class="hi">rubber duck.</span></h1>
+      <p class="hero-sub">Every programmer knows the trick: explain your bug to a rubber duck and the answer shows up. $DUCK is that same duck — polished obsidian, red eyes, zero patience for your excuses when the chart turns red.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://pump.fun/coin/2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump" target="_blank" rel="noopener">▲ Buy on pump.fun</a>
+        <a class="btn-ghost" href="#confess">Confess to the duck ↓</a>
+      </div>
+      <div class="ca-row">
+        CA: <span class="ca-val" id="ca-text">2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump</span>
+        <button class="copy-btn" onclick="copyCA()">COPY</button>
+      </div>
+    </div>
+    <div class="duck-stage">
+      <div class="duck-plinth">
+        <img src="logo.png" alt="DUCK — the rubber duck">
+        <div class="duck-shine"></div>
+        <div class="duck-caption">it's listening</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="section-tag reveal">01 · THE THESIS</div>
+  <h2 class="section-title reveal">Rubber duck debugging, but it's your bags.</h2>
+  <div class="about-grid">
+    <div class="about-media reveal">
+      <img src="logo.png" alt="DUCK figurine" style="max-width:280px;">
+    </div>
+    <div class="about-copy reveal">
+      <p><strong>DUCK — The Rubber Duck</strong> is built on a real programmer's ritual: when you're stuck, you explain the problem out loud to a rubber duck, and somewhere in the explaining, you find the answer.</p>
+      <p>$DUCK is that duck, minted on-chain. Obsidian chrome, glass-red eyes, no opinions of its own — it just sits there while you explain why you're still holding. Usually, by the end, you already know.</p>
+      <p>Fair-launched on pump.fun. No presale, no team allocation — same duck, same entry, for everyone.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="num">100%</div><div class="lab">Fair Launch</div></div>
+        <div class="stat"><div class="num">0 / 0</div><div class="lab">Buy / Sell Tax</div></div>
+        <div class="stat"><div class="num">SOL</div><div class="lab">Chain</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONFESS TO THE DUCK (interactive) ================= -->
+<section id="confess">
+  <div class="section-tag reveal">02 · CONFESS TO THE DUCK</div>
+  <h2 class="section-title reveal">Type why you're still holding.<br>The duck will respond.</h2>
+  <p class="section-desc reveal">Classic debugging technique, repurposed. Say it out loud — or type it below — and see what the duck has to say.</p>
+  <div class="confess-card reveal">
+    <div class="confess-duck"><img src="logo.png" alt="the duck"></div>
+    <div>
+      <div class="confess-input-row">
+        <input class="confess-input" id="confess-input" type="text" maxlength="140" placeholder="e.g. I'm just gonna wait for it to bounce back...">
+        <button class="confess-btn" id="confess-btn">Tell the duck</button>
+      </div>
+      <div class="confess-reply" id="confess-reply"><span class="r-tag">DUCK:</span> ...</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOKENOMICS ================= -->
+<section id="tokenomics">
+  <div class="section-tag reveal">03 · TOKENOMICS</div>
+  <h2 class="section-title reveal">Simple by design. Nothing to hide.</h2>
+  <p class="section-desc reveal">No team wallet, no hidden mint, no vesting cliff. Same launch curve for everyone, verifiable on-chain.</p>
+  <div class="tok-grid">
+    <div class="tok-card reveal"><div class="tok-val">1B</div><div class="tok-lab">Total Supply</div></div>
+    <div class="tok-card reveal"><div class="tok-val">0%</div><div class="tok-lab">Team Allocation</div></div>
+    <div class="tok-card reveal"><div class="tok-val">0/0</div><div class="tok-lab">Buy/Sell Tax</div></div>
+    <div class="tok-card reveal"><div class="tok-val">Locked</div><div class="tok-lab">LP via pump.fun bonding curve</div></div>
+  </div>
+</section>
+
+<!-- ================= HOW TO BUY ================= -->
+<section id="buy">
+  <div class="section-tag reveal">04 · HOW TO BUY</div>
+  <h2 class="section-title reveal">Four steps. Same as every holder.</h2>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">1</div>
+      <div><h3>Get a Solana wallet</h3><p>Install Phantom, Solflare, or Backpack. Save your seed phrase offline — never share it with anyone or any site.</p></div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">2</div>
+      <div><h3>Fund it with SOL</h3><p>Buy SOL on an exchange and withdraw it to your wallet, or transfer in from an existing wallet.</p></div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">3</div>
+      <div><h3>Go to pump.fun</h3><p>Paste the contract address below into pump.fun or a Solana DEX aggregator, and verify it matches exactly before swapping.</p></div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">4</div>
+      <div><h3>Swap SOL for $DUCK</h3><p>Confirm the transaction in your wallet. Always double-check the contract address — copies and fake tokens exist.</p></div>
+    </div>
+  </div>
+  <div class="ca-row reveal" style="margin-top:26px;">
+    CA: <span class="ca-val">2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump</span>
+    <button class="copy-btn" onclick="copyCA()">COPY</button>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section id="roadmap">
+  <div class="section-tag reveal">05 · ROADMAP</div>
+  <h2 class="section-title reveal">Not promises. Just phases of debugging.</h2>
+  <div class="road-line">
+    <div class="road-item reveal">
+      <div class="road-phase">PHASE 1 · PRINT STATEMENTS</div>
+      <h3>Fair Launch</h3>
+      <p>Launch on pump.fun. First holders find the duck, first memes get made.</p>
+    </div>
+    <div class="road-item reveal">
+      <div class="road-phase">PHASE 2 · RUBBER DUCKING</div>
+      <h3>The Community Explains Itself</h3>
+      <p>Holders talk it out with the duck in public. Meme gallery grows, socials get louder.</p>
+    </div>
+    <div class="road-item reveal">
+      <div class="road-phase">PHASE 3 · STACK TRACE</div>
+      <h3>Wider Listings</h3>
+      <p>Push for listing on trackers and aggregators as volume and holder count justify it. No guarantees, no timeline.</p>
+    </div>
+    <div class="road-item reveal">
+      <div class="road-phase">PHASE 4 · SHIPPED</div>
+      <h3>Bug Fixed (Probably)</h3>
+      <p>Whatever comes next gets decided by whoever's still holding. The duck doesn't promise it works — it just listens.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section id="gallery">
+  <div class="section-tag reveal">06 · MEME GALLERY</div>
+  <h2 class="section-title reveal">Made by holders. Approved by the duck.</h2>
+  <div class="gallery">
+    <div class="gallery-tile tall reveal"><img src="logo.png" alt="DUCK meme 1"><span class="tile-tag">#001</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 2"><span class="tile-tag">#002</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 3"><span class="tile-tag">#003</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 4"><span class="tile-tag">#004</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 5"><span class="tile-tag">#005</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 6"><span class="tile-tag">#006</span></div>
+    <div class="gallery-tile reveal"><img src="logo.png" alt="DUCK meme 7"><span class="tile-tag">#007</span></div>
+  </div>
+  <p class="section-desc reveal" style="margin-top:20px;">Placeholder tiles above reuse the logo — drop your own meme images into the repo and swap the <code>src</code> values to fill this out.</p>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="section-tag reveal">07 · FAQ</div>
+  <h2 class="section-title reveal">Before you ape, read this.</h2>
+  <div style="margin-top:40px;">
+    <div class="faq-item reveal">
+      <button class="faq-q">What is DUCK — The Rubber Duck?<span class="plus">+</span></button>
+      <div class="faq-a"><p>A community meme coin launched on pump.fun (Solana), themed around rubber duck debugging. It has no utility beyond being a coin people hold and meme about.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q">Is this financial advice?<span class="plus">+</span></button>
+      <div class="faq-a"><p>No. Nothing on this site is financial, investment, or legal advice. Meme coins are highly volatile and speculative — only ever risk what you can afford to lose completely, and do your own research before buying anything.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q">How do I verify the real contract address?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Always copy the CA directly from this page or the official pump.fun listing, and compare it character-by-character before swapping. Never trust a contract address pasted in a DM or comment.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q">Is there a team allocation or presale?<span class="plus">+</span></button>
+      <div class="faq-a"><p>No. $DUCK launched as a fair-launch token directly on pump.fun's bonding curve, with the same entry available to every buyer from day one.</p></div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q">Where can I follow updates?<span class="plus">+</span></button>
+      <div class="faq-a"><p>Links to official socials go in the footer below — update them with your real X/Telegram/Discord URLs before publishing this site.</p></div>
+    </div>
+  </div>
+  <div class="disclaimer reveal">
+    <strong>Risk notice:</strong> $DUCK is a meme coin with no intrinsic value or expectation of financial return. Crypto assets are highly volatile; prices can go to zero. This website is for entertainment and community purposes only and does not constitute financial advice. Always verify the contract address independently before transacting.
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">DUCK <span>· The Rubber Duck</span></div>
+    <div class="footer-links">
+      <a href="#" target="_blank" rel="noopener">Twitter / X</a>
+      <a href="#" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://pump.fun/coin/2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump" target="_blank" rel="noopener">pump.fun</a>
+      <a href="https://solscan.io/token/2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump" target="_blank" rel="noopener">Solscan</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 DUCK — The Rubber Duck. Not affiliated with any exchange. Not financial advice. DYOR.</div>
+</footer>
+
+<div class="toast" id="toast">Contract address copied</div>
+
+<script>
+  // ---- ambient glow follows cursor ----
+  document.addEventListener('mousemove', (e)=>{
+    document.getElementById('glow').style.setProperty('--gx', e.clientX + 'px');
+    document.getElementById('glow').style.setProperty('--gy', e.clientY + 'px');
+  });
+
+  // ---- copy CA ----
+  function copyCA(){
+    const text = document.getElementById('ca-text').textContent.trim();
+    navigator.clipboard.writeText(text).then(()=>{
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1800);
+    });
+  }
+
+  // ---- marquee content ----
+  const items = [
+    "$DUCK", "THE RUBBER DUCK", "CA: 2E9ne8wvTebVv8JK4uCEc7VZgfGNkUjDkpcD9iCwpump",
+    "FAIR LAUNCH", "0/0 TAX", "IT'S LISTENING", "SOLANA", "PUMP.FUN"
+  ];
+  const track = document.getElementById('marquee-track');
+  const mHtml = items.map(i => `<span>${i}<em>//</em></span>`).join('');
+  track.innerHTML = mHtml + mHtml;
+
+  // ---- scroll reveal ----
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:0.15 });
+  revealEls.forEach(el=>io.observe(el));
+
+  // ---- faq accordion ----
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(o=>{
+        o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if(!isOpen){
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // ---- confess to the duck ----
+  const replies = [
+    "have you tried actually reading the chart, or just vibing?",
+    "that's not a thesis. that's a hope. still valid, though.",
+    "quack. (translation: sounds like a paper-hand talking themselves out of paper-handing.)",
+    "diamond hands or copium? be honest with the duck.",
+    "the duck has seen this exact excuse 4,000 times today. still listening.",
+    "okay but would you buy more right now at this price? if not, why are you holding?",
+    "the duck doesn't judge. the duck also doesn't sell your bags for you.",
+    "that actually made sense. carry on, holder.",
+    "red candles are just green candles that haven't finished loading. the duck believes this. mostly.",
+    "say it again, slower this time. the duck is taking notes."
+  ];
+  const input = document.getElementById('confess-input');
+  const btn = document.getElementById('confess-btn');
+  const reply = document.getElementById('confess-reply');
+  function respond(){
+    const val = input.value.trim();
+    if(!val){
+      reply.innerHTML = '<span class="r-tag">DUCK:</span> you have to actually say something. that\\'s the whole exercise.';
+      return;
+    }
+    const pick = replies[Math.floor(Math.random()*replies.length)];
+    reply.innerHTML = `<span class="r-tag">DUCK:</span> ${pick}`;
+  }
+  btn.addEventListener('click', respond);
+  input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') respond(); });
+</script>
+
+</body>
+</html>
